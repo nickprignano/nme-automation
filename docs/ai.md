@@ -59,7 +59,7 @@ with PIM roles active, the tools run as Owner. For investigation, use an account
 
 ### Optional: Nerdio's MCP connector
 
-Nerdio Manager has a read-only MCP connector in public preview
+Nerdio Manager has a read-only MCP connector in public preview from NME 8.2
 ([KB](knowledge/nerdio/ai-features.md#the-mcp-connector-public-preview)). Its URL is per
 installation, so it isn't in `.mcp.json`. A Nerdio admin who has turned it on can add it to their
 own Claude Code configuration:
@@ -68,8 +68,34 @@ own Claude Code configuration:
 claude mcp add --transport http nerdio "https://nmw-app-<instance>.azurewebsites.net/mcp"
 ```
 
-Untested: the browser sign-in from Cloud Shell, and whether it stays read-only. Treat it as a
-verify-phase helper only until the sandbox spike below.
+For stdio MCP clients (Claude Code, Codex CLI, Cursor, Gemini CLI, VS Code), Nerdio also ships the
+`@nerdio-inc/mcp-bridge` package (documented and lab-tested in
+[WayneBellows/inch](https://github.com/WayneBellows/inch/blob/faab462b24a86633f211885bf8a9362228732a40/connections/nerdio-mcp.md),
+MIT):
+
+```json
+{
+  "mcpServers": {
+    "nerdio": {
+      "command": "npx",
+      "args": ["-y", "@nerdio-inc/mcp-bridge", "https://nmw-app-<instance>.azurewebsites.net/mcp"]
+    }
+  }
+}
+```
+
+The bridge signs in interactively with your Entra ID account and inherits your Nerdio Manager role
+(read-only). It stays out of `.mcp.json` because the URL is per installation and
+`@nerdio-inc/mcp-bridge` is a preview package ([decision 0031](knowledge/decisions/0031-ai-tools-read-only-by-default.md)).
+Untested: the browser sign-in from Cloud Shell, and whether it stays read-only across all tools.
+Treat it as a verify-phase helper only until the sandbox spike below.
+
+For Day-2 interactive troubleshooting after deployment,
+[WayneBellows/inch](https://github.com/WayneBellows/inch) (MIT) is an optional standalone,
+read-first agent kit (`AGENTS.md`, `RULES.md`, open `SKILL.md` skills and prompts) covering hosts
+left running, Log Analytics counter cost checks and Windows PowerShell 5.1 script validation. Keep
+its imperative REST write helpers outside this kit so configuration changes stay declarative in
+Terraform (`modules/nerdio-config` and `modules/nerdio-rest-gaps`).
 
 ## Optional: Azure from a Claude chat (ARM MCP server, preview)
 
