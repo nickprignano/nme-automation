@@ -3,7 +3,7 @@ title: "Nerdio Terraform provider (`nerdio/nme`)"
 summary: "Nerdio's own nerdio/nme provider: auth, resources, coverage gaps, how to build it"
 topic: nerdio
 status: verified
-last_reviewed: 2026-10-27
+last_reviewed: 2026-12-21
 ---
 
 # Nerdio Terraform provider (`nerdio/nme`)
@@ -85,6 +85,30 @@ and `/api/v1/notifications/actions` for [ServiceNow](servicenow.md)),
 the kit bridges them with `modules/nerdio-rest-gaps` (`Mastercard/restapi`). Nerdio treats imperative
 actions (power, reimage, drain, run script) as out of scope for the provider by design. Gaps worth
 contributing are tracked in [upstream-contributions.md](upstream-contributions.md).
+
+## REST API and scripted action gotchas
+
+Lab-tested findings recorded in [WayneBellows/inch](https://github.com/WayneBellows/inch) (MIT,
+commit `faab462`, tested Oct–Nov 2026):
+
+- **Path casing and missing list/get endpoints:** Host pool paths require all-lowercase `hostpool`
+  (`/api/v1/arm/hostpool/{sub}/{rg}/{pool}`), not `hostPool`. There is no subscription-wide host
+  pool list endpoint (`GET .../arm/hostpool/{sub}` returns `400`; list host pools from Azure ARM
+  via `Microsoft.DesktopVirtualization/hostpools`) and no single-item
+  `GET /api/v1/scripted-actions/{id}` (`405`; list all and filter).
+- **Live OpenAPI spec and missing fields:** Fetch `GET <base>/swagger/v1/swagger.json` with a
+  bearer token to verify field names on your installed NME release (unauthenticated requests
+  redirect to sign-in). The REST API exposes no auto-scale savings field and no job-list endpoint:
+  REST reads one job by ID, and per-host child jobs spawned by host-pool scripted-action runs
+  return `404` on REST. Read child jobs in the console task log or via the Nerdio Manager MCP
+  server (`/jobs` query matching `parentJobId`).
+- **Scripted action PowerShell 5.1 and wrapper constraints:** Session-host `CustomScript` actions
+  run on Windows PowerShell 5.1: avoid PowerShell 7 syntax (`??`, `? :`, `&&`, `||`), keep scripts
+  ASCII, and set `[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12`
+  before HTTPS calls in `SYSTEM` context. Avoid here-strings (`@"..."@` / `@'...'@`) and
+  backtick-escaped quotes in scripts submitted through the Nerdio API: Nerdio wraps the script
+  body, so an inner closing delimiter or JSON round-trip can break execution. Build multi-line text
+  with `[System.Text.StringBuilder]` or single-quoted `+` concatenation instead.
 
 ## Building it locally
 

@@ -18,3 +18,4 @@ operational handover guide for the customer's AVD administration team.
    - How to rebuild the monthly golden image via `.github/workflows/image.yml`.
    - For static or personal host pools, how to run `ansible/playbooks/session-host-day2.yml` with the Azure RM dynamic inventory (`ansible/inventory/azure_rm.yml`).
    - Certificate renewal checks (`nme.keyvault`, `nme.automation`, `nme.entra_app`) via `./nerdio preflight --stage post-wizard`.
+   - Optional read-first Day-2 AI operations: connect Nerdio's read-only MCP bridge (`docs/ai.md`), and optionally use [WayneBellows/inch](https://github.com/WayneBellows/inch) (MIT) as a standalone Day-2 troubleshooting companion while keeping configuration changes declarative in Terraform (`modules/nerdio-config` and `modules/nerdio-rest-gaps`).

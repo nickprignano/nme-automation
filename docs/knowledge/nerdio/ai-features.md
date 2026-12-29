@@ -3,7 +3,7 @@ title: "Nerdio Manager's AI features"
 summary: "Copilot, ScriptPro, AnalyticsPro and the MCP connector: what they run on, and how they relate to the kit's setup chat"
 topic: nerdio
 status: verified
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-21
 ---
 
 # Nerdio Manager's AI features
@@ -40,9 +40,16 @@ Nerdio Manager has its own AI features. They are separate from the kit's setup c
   storage and logs. The documented permission is *Read*.
 - An HTTP endpoint on the Nerdio web app (`https://nmw-app-<instance>.azurewebsites.net/mcp`),
   turned on under System > Settings > Integrations > Model Context Protocol by a Nerdio Admin.
-  Users sign in through a browser OAuth flow; agents that can't do OAuth use a "bridging" app
-  registration that isn't documented in detail.
-  ([MCP connector](https://nmehelp.getnerdio.com/hc/en-us/articles/49256623957133-Nerdio-Manager-MCP-Connector))
+  Users sign in through a browser OAuth flow; agents that can't do HTTP OAuth directly can use
+  Nerdio's `@nerdio-inc/mcp-bridge` stdio bridge package (NME 8.2+ public preview):
+  `npx -y @nerdio-inc/mcp-bridge "https://nmw-app-<instance>.azurewebsites.net/mcp"`.
+  It signs in interactively with your Entra ID account and inherits your Nerdio Manager role.
+  ([MCP connector](https://nmehelp.getnerdio.com/hc/en-us/articles/49256623957133-Nerdio-Manager-MCP-Connector),
+  [WayneBellows/inch](https://github.com/WayneBellows/inch/blob/faab462b24a86633f211885bf8a9362228732a40/connections/nerdio-mcp.md))
+- Lab testing in [WayneBellows/inch](https://github.com/WayneBellows/inch/blob/faab462b24a86633f211885bf8a9362228732a40/connections/nerdio-mcp.md)
+  (2026-10-16) confirmed the bridge exposes live NME configuration (host pools, session hosts,
+  auto-scale, scripted actions, images), detailed task/job logs (including per-host child jobs
+  whose `parentJobId` is not returned by REST), and Nerdio Help Center articles.
 
 ## How it fits the kit
 
