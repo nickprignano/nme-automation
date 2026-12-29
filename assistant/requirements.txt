@@ -1,4 +1,4 @@
 anthropic==2.12.0
 azure-identity==1.27.1
-fastapi==0.165.0
+fastapi==0.168.5
 uvicorn==0.58.0
